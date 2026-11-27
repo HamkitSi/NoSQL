@@ -1,0 +1,12 @@
+{
+  "views": {
+    "films_par_annee": {
+      "map": "function(doc) { emit(doc.year, doc.title); }",
+      "reduce": "_count"
+    },
+    "films_par_acteur": {
+      "map": "function(doc) { if (doc.actors) { for (var i=0; i<doc.actors.length; i++) { var acteur=doc.actors[i]; emit(acteur.first_name + \" \" + acteur.last_name, doc.title); } } }",
+      "reduce": "_count"
+    }
+  }
+}

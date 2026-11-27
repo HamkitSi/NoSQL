@@ -1,0 +1,12 @@
+{
+  "views": {
+    "normes": {
+      "map": "function(doc) { if (doc.liens) { emit(doc._id, 0); for (var i=0; i<doc.liens.length; i++) { var poids=doc.liens[i].poids; emit(doc._id, poids*poids); } } }",
+      "reduce": "_sum"
+    },
+    "produit_matrice_vecteur": {
+      "map": "function(doc) { var W={\"P1\":1,\"P2\":2,\"P3\":3,\"P4\":4}; if (doc.liens) { emit(doc._id, 0); for (var i=0; i<doc.liens.length; i++) { var lien=doc.liens[i]; emit(doc._id, lien.poids*W[lien.destination]); } } }",
+      "reduce": "_sum"
+    }
+  }
+}

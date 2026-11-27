@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MapReduce en pratique</title>
+<style>
+*{box-sizing:border-box}body{font-family:Roboto,Arial,sans-serif;color:#111;background:#fff;max-width:920px;margin:40px auto;padding:0 20px;line-height:1.55}h1{font-size:30px;margin-bottom:4px}h2{font-size:19px;margin-top:0}p{margin:8px 0 16px}button,select{font:inherit;color:#111;background:white;border:1px solid #111;border-radius:4px;padding:8px 12px;cursor:pointer}button:disabled{opacity:.35;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid black;outline-offset:3px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}section{border:1px solid #111;padding:16px;min-width:0}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;border-left:2px solid #111;padding-left:12px}small{display:block}#status{min-height:48px} @media(max-width:650px){.stages{grid-template-columns:1fr}body{margin:20px auto}}
+</style>
+</head>
+<body>
+<h1>MapReduce, étape par étape</h1>
+<p>Comment compter des films sans parcourir toute la collection dans une seule fonction ? Testons le principe sur cinq films.</p>
+<label for="mode">Je souhaite compter les films par :</label> <select id="mode"><option value="year">Année</option><option value="actors">Acteur</option></select>
+<div class="controls"><button id="map">1. Map</button><button id="group" disabled>2. Trier et regrouper</button><button id="reduce" disabled>3. Reduce</button><button id="reset">Recommencer</button></div>
+<p id="status" role="status" aria-live="polite">Commence par Map : chaque film sera traité indépendamment.</p>
+<div class="stages">
+<section><h2>Documents de départ</h2><div id="source"></div></section>
+<section><h2>1. Map</h2><pre id="code"></pre><div id="mapped">En attente de Map.</div></section>
+<section><h2>2. Sort / regroupement</h2><div id="grouped">En attente du regroupement.</div></section>
+<section><h2>3. Reduce</h2><p>Fonction : <code>_count</code></p><div id="reduced">En attente de Reduce.</div></section>
+</div>
+<p><strong>À retenir :</strong> Map émet des couples clé-valeur, puis Reduce agrège les valeurs d’une même clé. Sur plusieurs machines, le Shuffle redistribue les résultats intermédiaires vers les nœuds chargés de leur traitement.</p>
+<small>Simulation locale en JavaScript, sans serveur ni CouchDB. Les cinq films et les listes partielles d’acteurs servent uniquement d’exemple pédagogique.</small>
+<script>
+const films=[{title:'La Guerre des étoiles',year:1977,actors:['Harrison Ford','Mark Hamill']},{title:'Blade Runner',year:1982,actors:['Harrison Ford','Rutger Hauer']},{title:'Rencontres du troisième type',year:1977,actors:['Richard Dreyfuss']},{title:'Titanic',year:1997,actors:['Kate Winslet','Leonardo DiCaprio']},{title:'Jackie Brown',year:1997,actors:['Robert De Niro','Pam Grier']}];
+const $=id=>document.getElementById(id);let pairs=[],groups=new Map();
+function table(id,headers,rows){const t=document.createElement('table');const h=t.createTHead().insertRow();headers.forEach(v=>{const c=document.createElement('th');c.scope='col';c.textContent=v;h.append(c)});const b=t.createTBody();rows.forEach(row=>{const r=b.insertRow();row.forEach(v=>r.insertCell().textContent=v)});$(id).replaceChildren(t)}
+function reset(){pairs=[];groups=new Map();const year=$('mode').value==='year';table('source',['Film',year?'Année':'Acteurs (extrait)'],films.map(f=>[f.title,year?f.year:f.actors.join(', ')]));$('code').textContent=year?'function(doc) {\n  emit(doc.year, doc.title);\n}':'function(doc) {\n  doc.actors.forEach(function(a) {\n    emit(a, doc.title);\n  });\n}';$('mapped').textContent='En attente de Map.';$('grouped').textContent='En attente du regroupement.';$('reduced').textContent='En attente de Reduce.';$('map').disabled=false;$('group').disabled=true;$('reduce').disabled=true;$('status').textContent='Commence par Map : chaque film sera traité indépendamment.'}
+$('map').onclick=()=>{pairs=films.flatMap(f=>$('mode').value==='year'?[[f.year,f.title]]:f.actors.map(a=>[a,f.title]));table('mapped',['Clé','Valeur'],pairs);$('map').disabled=true;$('group').disabled=false;$('status').textContent=`Map a émis ${pairs.length} couples. Un document peut produire plusieurs résultats.`};
+$('group').onclick=()=>{const sorted=[...pairs].sort((a,b)=>typeof a[0]==='number'?a[0]-b[0]:a[0].localeCompare(b[0],'fr'));groups=new Map();sorted.forEach(([k,v])=>{if(!groups.has(k))groups.set(k,[]);groups.get(k).push(v)});table('grouped',['Clé','Valeurs regroupées'],[...groups].map(([k,v])=>[k,v.join(' ; ')]));$('group').disabled=true;$('reduce').disabled=false;$('status').textContent=`Les couples sont répartis en ${groups.size} groupes. Chaque groupe possède une seule clé.`};
+$('reduce').onclick=()=>{table('reduced',['Clé','Nombre de films'],[...groups].map(([k,v])=>[k,v.length]));$('reduce').disabled=true;$('status').textContent='Reduce a compté les valeurs de chaque groupe. Change le mode ou recommence pour comparer.'};
+$('reset').onclick=reset;$('mode').onchange=reset;reset();
+</script>
+</body></html>

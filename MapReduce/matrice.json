@@ -1,0 +1,39 @@
+{
+  "docs": [
+    {
+      "_id": "P1",
+      "liens": [
+        {
+          "destination": "P2",
+          "poids": 4
+        },
+        {
+          "destination": "P3",
+          "poids": 2
+        }
+      ]
+    },
+    {
+      "_id": "P2",
+      "liens": [
+        {
+          "destination": "P4",
+          "poids": 3
+        }
+      ]
+    },
+    {
+      "_id": "P3",
+      "liens": [
+        {
+          "destination": "P4",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "_id": "P4",
+      "liens": []
+    }
+  ]
+}
