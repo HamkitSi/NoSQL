@@ -1,0 +1,9 @@
+# Archives et données locales
+*.archive
+*.bson
+dump/
+data/
+*.log
+*.tmp
+.env
+.vscode/
