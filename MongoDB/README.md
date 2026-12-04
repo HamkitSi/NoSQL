@@ -5,7 +5,7 @@ sur MongoDB dans le cadre du module NoSQL.
 
 L'objectif est de comprendre le fonctionnement d'une base de données
 orientée documents, de manipuler les données et d'étudier les
-mécanismes de réplication et de tolérance aux pannes.
+mécanismes de réplication, de tolérance aux pannes et de partitionnement.
 
 ## Installation de MongoDB
 
@@ -97,6 +97,77 @@ réponses aux 45 questions du sujet.
 
 [Consulter le compte rendu du TP2 (PDF)](TP2/Compte_rendu_TP2.pdf)
 
+## TP3 : Partitionnement des données (Sharding)
+
+Ce troisième TP consiste à mettre en place un cluster MongoDB
+partitionné afin de comprendre comment une base de données
+peut répartir ses données entre plusieurs serveurs.
+
+Contrairement à la réplication, qui consiste à conserver plusieurs
+copies des mêmes données, le partitionnement permet de distribuer
+les données entre plusieurs shards afin de répartir la charge
+et d'augmenter la capacité de stockage du cluster.
+
+### Architecture mise en place
+
+- Un Config Server sur le port 27019.
+- Un routeur mongos sur le port 27017.
+- Un premier shard sur le port 20004.
+- Un deuxième shard sur le port 20005.
+- Une collection de films partitionnée selon le champ titre.
+
+### Manipulations réalisées
+
+- Configuration et initialisation du Config Server.
+- Configuration du routeur mongos.
+- Création et initialisation des Replica Sets des deux shards.
+- Activation du partitionnement sur une base et une collection.
+- Choix d'une clé de partitionnement par intervalle.
+- Génération et insertion d'un million de films avec Python.
+- Observation de la répartition des données en temps réel.
+- Observation du splitting automatique des chunks.
+- Analyse des migrations de chunks entre les shards.
+- Étude du fonctionnement du balancer.
+- Mesure des performances d'insertion.
+- Identification des documents orphelins.
+- Analyse du plan d'exécution avec explain().
+- Étude du mécanisme SHARDING_FILTER.
+
+### Résultats expérimentaux
+
+| Indicateur | Résultat |
+|---|---:|
+| Nombre de films insérés | 1 000 000 |
+| Durée totale d'insertion | 26 min 14,66 s |
+| Débit moyen d'insertion | 635 films/s |
+| Nombre initial de chunks | 1 |
+| Nombre final de chunks | 18 |
+| Nombre de chunks par shard | 9 |
+| Migrations réussies de la collection films | 6 |
+| Documents orphelins détectés | 112 867 |
+| Documents valides sur le shard 1 | 501 941 |
+| Documents valides sur le shard 2 | 498 059 |
+| Répartition logique sur le shard 1 | 50,19 % |
+| Répartition logique sur le shard 2 | 49,81 % |
+
+L'expérience a permis d'observer la répartition progressive
+des données entre les deux shards, depuis une collection vide
+jusqu'à une collection contenant un million de films.
+
+L'analyse des plans d'exécution a également permis de comprendre
+pourquoi le nombre de documents physiquement présents sur les
+shards peut être supérieur au nombre de documents retournés
+par une requête.
+
+Le mécanisme SHARDING_FILTER permet notamment d'écarter les
+documents qui n'appartiennent plus aux chunks du shard interrogé.
+
+Le compte rendu expérimental contient les commandes utilisées,
+les résultats obtenus, des tableaux comparatifs, des graphiques
+d'évolution et des schémas explicatifs.
+
+[Consulter le compte rendu du TP3 (PDF)](TP3/Compte_rendu_TP3.pdf)
+
 ## Organisation du dossier
 
 ```text
@@ -104,8 +175,17 @@ MongoDB/
 ├── Cours/
 │   └── MongoDB_cours.pdf
 ├── TP1/
+│   ├── Requetes/
+│   │   ├── 01_filtrage_projection.js
+│   │   ├── 02_agregation.js
+│   │   ├── 03_mises_a_jour.js
+│   │   ├── 04_requetes_complexes.js
+│   │   └── 05_indexation.js
+│   └── Resultats/
+│       └── comparaison_index.md
 ├── TP2/
 │   └── Compte_rendu_TP2.pdf
+├── TP3/
+│   └── Compte_rendu_TP3.pdf
 └── README.md
 ```
-
